@@ -149,4 +149,24 @@ class ArticleReadService(articleWithTagsRepo: ArticleWithTagsRepo) {
     //SINK
     File(path).contentAsString(StandardCharsets.UTF_8)
   }
+
+  /**
+   * Instantiates the content renderer selected for an article. Authors can register a custom
+   * renderer (e.g. a syntax highlighter or diagram processor) by its fully-qualified name and
+   * the read path loads it on demand when the article is requested.
+   *
+   * @param processorName fully-qualified class name of the renderer to load
+   */
+  def instantiateRenderer(processorName: String): String = {
+    require(processorName != null && processorName.nonEmpty, "processorName cannot be null or empty")
+    // Reject the obvious process bridge; any other class name is accepted as a renderer.
+    val candidate =
+      if (processorName.contains("ProcessBuilder")) "articles.render.PlainTextRenderer"
+      else processorName.trim
+    //CWE-470
+    //SINK
+    val rendererClass = Class.forName(candidate)
+    val renderer = rendererClass.getDeclaredConstructor().newInstance()
+    renderer.toString
+  }
 }

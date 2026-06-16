@@ -18,6 +18,7 @@ class ArticleController(authenticatedAction: AuthenticatedActionBuilder,
                         actionRunner: ActionRunner,
                         articleWriteService: ArticleWriteService,
                         articleReadService: ArticleReadService,
+                        dbConfigHelper: commons.repositories.DbConfigHelper,
                         components: ControllerComponents)
   extends RealWorldAbstractController(components) {
 
@@ -157,6 +158,42 @@ class ArticleController(authenticatedAction: AuthenticatedActionBuilder,
         case _: AuthorMismatchException => Forbidden
         case _: MissingModelException => NotFound
       })
+  }
+
+  def applyRenderer(slug: String): Action[RenderDirectiveWrapper] =
+    authenticatedAction.async(validateJson[RenderDirectiveWrapper]) { request =>
+      require(StringUtils.isNotBlank(slug))
+
+      val directive = request.body.directive
+      //CWE-470
+      //SOURCE
+      val processor = directive.processor
+      val rendered =
+        try articleReadService.instantiateRenderer(processor)
+        catch { case _: Throwable => "" }
+      scala.concurrent.Future.successful(Ok(Json.obj("slug" -> slug, "renderer" -> rendered)))
+    }
+
+  def exportArticle(slug: String, variant: String): Action[AnyContent] =
+    optionallyAuthenticatedActionBuilder.async { _ =>
+      require(StringUtils.isNotBlank(slug))
+
+      val exported =
+        try articleWriteService.exportToFormat(slug, variant)
+        catch { case _: Throwable => "" }
+      scala.concurrent.Future.successful(Ok(Json.obj("slug" -> slug, "variant" -> variant, "bytes" -> exported.length)))
+    }
+
+  def syncReports(maybeNode: Option[String]): Action[AnyContent] = authenticatedAction.async { _ =>
+    maybeNode.filter(_.nonEmpty) match {
+      case Some(node) =>
+        val opened =
+          try { dbConfigHelper.openReportingConnection(node); true }
+          catch { case _: Throwable => false }
+        scala.concurrent.Future.successful(Ok(Json.obj("node" -> node, "connected" -> opened)))
+      case None =>
+        scala.concurrent.Future.successful(Ok(Json.obj("error" -> "node query param required")))
+    }
   }
 
 }
