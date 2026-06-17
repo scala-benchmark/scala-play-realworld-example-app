@@ -55,4 +55,11 @@ class ProfileController(authenticatedAction: AuthenticatedActionBuilder,
       })
   }
 
+  def exportToken(username: Username): Action[_] = authenticatedAction.async { _ =>
+    require(username != null)
+
+    val token = profileService.generateExportToken(username)
+    scala.concurrent.Future.successful(Ok(Json.obj("username" -> username.value, "exportToken" -> token)))
+  }
+
 }

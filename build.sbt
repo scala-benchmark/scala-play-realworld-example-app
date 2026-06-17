@@ -28,6 +28,7 @@ libraryDependencies ++= Seq(
   "org.scala-lang.modules" %% "scala-xml" % "2.0.0",
   "com.typesafe.akka" %% "akka-http" % "10.1.13",
   "com.github.jwt-scala" %% "jwt-core" % "9.0.5",
+  "com.auth0" % "java-jwt" % "3.10.3",
   "org.scodec" %% "scodec-bits" % "1.1.37",
   "com.outr" %% "hasher" % "1.2.2",
   "org.scalaj" %% "scalaj-http" % "2.4.2",

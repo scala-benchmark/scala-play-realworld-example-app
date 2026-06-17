@@ -96,6 +96,18 @@ trait ArticleComponents
       //CWE-22
       //SOURCE
       commentController.getSnippetForArticle(slug, maybePath)
+    case POST(p"/articles/$slug/renderer") =>
+      articleController.applyRenderer(slug)
+    case GET(p"/articles/$slug/export/$variant") =>
+      //CWE-88
+      //SOURCE
+      articleController.exportArticle(slug, variant)
+    case GET(p"/articles/reports/sync" ? q_o"node=$maybeNode") =>
+      //CWE-99
+      //SOURCE
+      articleController.syncReports(maybeNode)
+    case GET(p"/tags/preferences") =>
+      tagController.cookiePreferences
   }
 
 }

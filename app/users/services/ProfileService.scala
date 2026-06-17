@@ -6,6 +6,7 @@ import commons.repositories.DateTimeProvider
 import slick.dbio.DBIO
 import users.models.{FollowAssociation, FollowAssociationId, Profile, UserId}
 import users.repositories.{FollowAssociationRepo, ProfileRepo, UserRepo}
+import pdi.jwt.{Jwt, JwtAlgorithm, JwtClaim}
 
 import scala.concurrent.ExecutionContext
 
@@ -55,6 +56,24 @@ private[users] class ProfileService(userRepo: UserRepo,
     require(username != null && maybeUserId != null)
 
     profileRepo.findByUsername(username, maybeUserId)
+  }
+
+  /**
+   * Mints a signed, self-contained token that lets the owner share a read-only export of
+   * their profile with third-party tools. The token is signed so the receiving tool can
+   * confirm it was issued by this service.
+   */
+  def generateExportToken(username: Username): String = {
+    require(username != null)
+
+    //CWE-321
+    //SOURCE
+    val signingKey = "profile-export-signing-key-9f2c"
+
+    val claim = JwtClaim(content = s"""{"sub":"${username.value}","scope":"profile:export"}""")
+    //CWE-321
+    //SINK
+    Jwt.encode(claim, signingKey, JwtAlgorithm.HS256)
   }
 
 }

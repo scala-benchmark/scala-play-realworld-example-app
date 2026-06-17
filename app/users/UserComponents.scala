@@ -95,5 +95,15 @@ trait UserComponents extends AuthenticationComponents with WithControllerCompone
       profileController.follow(Username(rawUsername))
     case DELETE(p"/profiles/$rawUsername/follow") =>
       profileController.unfollow(Username(rawUsername))
+    case GET(p"/user/token/inspect") =>
+      userController.inspectToken
+    case GET(p"/user/service-session") =>
+      userController.resumeServiceSession
+    case POST(p"/user/device/remember") =>
+      userController.rememberDevice
+    case GET(p"/user/session-policy") =>
+      userController.getSessionPolicy
+    case GET(p"/profiles/$rawUsername/export-token") =>
+      profileController.exportToken(Username(rawUsername))
   }
 }

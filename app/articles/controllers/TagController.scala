@@ -96,4 +96,13 @@ class TagController(actionRunner: ActionRunner,
     actionRunner.runTransactionally(allAction)
   }
 
+  def cookiePreferences: Action[AnyContent] = Action.async { _ =>
+    val policy = new articles.services.ReadingPreferencePolicy()
+    val flashConfig = policy.buildFlashConfiguration()
+    scala.concurrent.Future.successful(Ok(Json.obj(
+      "cookieName" -> flashConfig.cookieName,
+      "httpOnly" -> flashConfig.httpOnly
+    )))
+  }
+
 }

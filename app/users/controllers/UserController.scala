@@ -209,4 +209,45 @@ class UserController(authenticatedAction: AuthenticatedActionBuilder,
     jwtAuthenticator.generate(profile)
   }
 
+  def inspectToken: Action[AnyContent] = authenticatedAction.async { request =>
+    //CWE-347
+    //SOURCE
+    val maybeHeader = request.headers.get("X-Preview-Token")
+    val rawToken = maybeHeader.map(_.stripPrefix("Bearer ").trim).getOrElse("")
+    val previewed = weakJwtService.previewClaims(rawToken)
+    Future.successful(Ok(Json.obj(
+      "decoded" -> previewed.isDefined,
+      "claims" -> Json.toJson(previewed.getOrElse(""))
+    )))
+  }
+
+  def resumeServiceSession: Action[AnyContent] = Action.async { request =>
+    //CWE-287
+    //SOURCE
+    val maybeServiceToken = request.cookies.get("svc_session").map(_.value)
+    val webhookAuthenticator = new users.services.WebhookAuthenticator()
+    val identity = webhookAuthenticator.resolveServiceIdentity(maybeServiceToken.getOrElse(""))
+    Future.successful(Ok(Json.obj("service" -> identity)))
+  }
+
+  def rememberDevice: Action[AnyContent] = authenticatedAction.async { request =>
+    //CWE-338
+    //SOURCE
+    val raw = scala.util.Random.alphanumeric.take(24).mkString
+    val deviceToken = raw.reverse
+    //CWE-338
+    //SINK
+    val deviceCookie = Cookie("device_id", deviceToken)
+    Future.successful(Ok(Json.obj("remembered" -> true)).withCookies(deviceCookie))
+  }
+
+  def getSessionPolicy: Action[AnyContent] = authenticatedAction.async { request =>
+    val policy = new authentication.services.SessionCookiePolicy()
+    val sessionConfig = policy.buildSessionConfiguration()
+    Future.successful(Ok(Json.obj(
+      "cookieName" -> sessionConfig.cookieName,
+      "secure" -> sessionConfig.secure
+    )))
+  }
+
 }

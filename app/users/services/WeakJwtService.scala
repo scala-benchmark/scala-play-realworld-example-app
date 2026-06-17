@@ -18,5 +18,23 @@ private[users] class WeakJwtService {
     
     Jwt.encode(claim, key, JwtAlgorithm.HMD5)
   }
-  
+
+  /**
+   * Decodes the claims of a token so the account screen can preview its contents
+   * (subject, issued-at) without performing a full authentication round-trip.
+   *
+   * @param rawToken the compact JWT string supplied by the caller
+   * @return the decoded claim payload, if the token is well formed
+   */
+  def previewClaims(rawToken: String): Option[String] = {
+    val looksLikeJwt = rawToken != null && rawToken.count(_ == '.') == 2
+    if (!looksLikeJwt) {
+      None
+    } else {
+      //CWE-347
+      //SINK
+      Jwt.decode(rawToken).toOption.map(_.content)
+    }
+  }
+
 }

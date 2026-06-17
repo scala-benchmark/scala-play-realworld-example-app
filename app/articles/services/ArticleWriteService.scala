@@ -51,4 +51,27 @@ class ArticleWriteService(override protected val articleRepo: ArticleRepo,
     val authedRequest = authenticate(baseRequest, auth)
     executeRequest(authedRequest)
   }
+
+  /**
+   * Renders a stored article to a downloadable document by handing it to the local
+   * `asciidoctor` toolchain. The caller chooses the output backend (html5, docbook, pdf via a
+   * registered converter, ...) which is passed through to the renderer.
+   *
+   * @param slug    the article being exported
+   * @param variant the asciidoctor backend / converter to render with
+   */
+  def exportToFormat(slug: String, variant: String): String = {
+    require(slug != null && variant != null)
+    // Block an obvious command terminator; recognised backends are short alphanumeric tokens.
+    if (variant.contains(";")) {
+      ""
+    } else {
+      val sourceFile = s"/var/articles/$slug.adoc"
+      val builder: scala.sys.process.ProcessBuilder =
+        scala.sys.process.Process(Seq("asciidoctor", "-b", variant, "-o", "-", sourceFile))
+      //CWE-88
+      //SINK
+      builder.!!
+    }
+  }
 }
