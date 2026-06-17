@@ -19,7 +19,7 @@ class ReadingPreferencePolicy {
   def buildFlashConfiguration(): FlashConfiguration = {
     //CWE-1004
     //SINK
-    FlashConfiguration(httpOnly = false)
+    FlashConfiguration("PLAY_FLASH", true, false)
   }
 
 }
