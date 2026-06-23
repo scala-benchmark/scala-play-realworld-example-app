@@ -1,0 +1,158 @@
+Summary
+
+  Target: scala-play-realworld-example-app (Play 2.8 / Scala 2.13 / sbt 1.2.8 / Java 8)
+  Protocols: Scala3xProtocols (read-only)
+  Planted: CWE-99, 287, 347, 470, 88, 321, 338, 614, 1004 — one realistic flow each.
+
+  Files
+
+  New files (5):
+  - app/users/services/WebhookAuthenticator.scala (287 sink)
+  - app/authentication/services/SessionCookiePolicy.scala (614 sink)
+  - app/articles/services/ReadingPreferencePolicy.scala (1004 sink)
+  - app/articles/models/RenderDirectiveWrapper.scala (470 body model)
+
+  Existing files extended — all edits below the highest pre-existing anchor or line-neutral, no anchor
+  shifted:
+  - WeakJwtService (347), ProfileService (321), DbConfigHelper (99), ArticleReadService (470),
+  ArticleWriteService (88), UserController (347/287/338/614), ProfileController (321), ArticleController
+  (470/88/99 + 1 constructor param, line-neutral), TagController (1004), UserComponents/ArticleComponents
+  (routes), build.sbt (com.auth0:java-jwt:4.4.0 for 287).
+
+  Sink provenance (all from the protocols repo)
+
+  ┌──────┬─────────────────────────────────────────────────────────┬──────────────────┐
+  │ CWE  │                          Sink                           │   Source kind    │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 347  │ pdi.jwt.Jwt.decode(token) no-key                        │ request header   │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 287  │ com.auth0.jwt.algorithms.Algorithm.none()               │ cookie           │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 470  │ Class.forName(name)                                     │ JSON body field  │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 88   │ scala.sys.process.ProcessBuilder.!!                     │ URL path segment │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 99   │ java.sql.DriverManager.getConnection(url)               │ query param      │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 321  │ pdi.jwt.Jwt.encode(claim, key, alg) hardcoded key       │ none (literal)   │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 338  │ play.api.mvc.Cookie(name, value) from scala.util.Random │ weak PRNG        │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 614  │ play.api.http.SessionConfiguration(secure=false)        │ none (config)    │
+  ├──────┼─────────────────────────────────────────────────────────┼──────────────────┤
+  │ 1004 │ play.api.http.FlashConfiguration(httpOnly=false)        │ none (config)    │
+  └──────┴─────────────────────────────────────────────────────────┴──────────────────┘
+
+  Checks
+
+  - Line preservation: OK — all 64 pre-existing annotations intact (32 new added).
+  - Build: [success] — only the pre-existing non-exhaustive-match warning in ArticleReadService.scala:77.
+  - Self-audit (glance test): sinks in 9 distinct files; no vuln-telegraphing names; hop count/kind varies;
+  8 distinct source kinds; ineffective guards on 347/470/88/99; all reachable via real sird routes.
+
+  Flow summary
+
+  CWE-347
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L215
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L216
+
+  Step 2:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L217
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/services/WeakJwtService.scala#L36
+
+  CWE-287
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L227
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L229
+
+  Step 2:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/services/WebhookAuthenticator.scala#L16
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/services/WebhookAuthenticator.scala#L31
+
+  CWE-470
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/controllers/ArticleController.scala#L170
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/controllers/ArticleController.scala#L172
+
+  Step 2:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/services/ArticleReadService.scala#L163
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/services/ArticleReadService.scala#L168
+
+  CWE-88
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/ArticleComponents.scala#L104
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/controllers/ArticleController.scala#L182
+
+  Step 2:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/services/ArticleWriteService.scala#L71
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/services/ArticleWriteService.scala#L74
+
+  CWE-99
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/ArticleComponents.scala#L108
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/controllers/ArticleController.scala#L191
+
+  Step 2:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/commons/repositories/DbConfigHelper.scala#L24
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/commons/repositories/DbConfigHelper.scala#L27
+
+  CWE-321
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/services/ProfileService.scala#L71
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/services/ProfileService.scala#L73
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/services/ProfileService.scala#L76
+
+  CWE-338
+  Example 1
+  Source:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L236
+
+  Step 1:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L237
+
+  Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/users/controllers/UserController.scala#L240
+
+  CWE-614
+  Example 1
+  Source/Sink:
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/authentication/services/SessionCookiePolicy.scala#L24
+
+  CWE-1004
+  https://github.com/scala-benchmark/scala-play-realworld-example-app/blob/main/app/articles/services/ReadingPreferencePolicy.scala#L22
+
+  Reachability routes added: GET /user/token/inspect (347), GET /user/service-session (287), POST
+  /articles/$slug/renderer (470), GET /articles/$slug/export/$variant (88), GET /articles/reports/sync?node=
+  (99), GET /profiles/$username/export-token (321), POST /user/device/remember (338), GET
+  /user/session-policy (614), GET /tags/preferences (1004).
